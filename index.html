@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daily Tracker">
+<title>My Daily Tracker — Siliguri</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f1f5f9;--card:#fff;--border:#e2e8f0;--text:#1a202c;--muted:#718096;
+  --accent:#3b82f6;--accent-bg:#eff6ff;--accent-text:#1d4ed8;
+  --success:#16a34a;--success-bg:#f0fdf4;--success-border:#bbf7d0;
+  --warn:#d97706;--warn-bg:#fffbeb;--warn-border:#fde68a;
+  --danger:#dc2626;--danger-bg:#fef2f2;
+  --pill:#f1f5f9;--pill-text:#64748b;
+  --section-gym:#eff6ff;--section-nut:#f0fdf4;--section-sup:#fefce8;
+  --section-skin:#fdf2f8;--section-eve:#f5f3ff;--section-night:#f0f9ff;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.06);
+  --radius:10px;
+}
+[data-dark]{
+  --bg:#0f172a;--card:#1e293b;--border:#334155;--text:#e2e8f0;--muted:#94a3b8;
+  --accent:#60a5fa;--accent-bg:#1e3a5f;--accent-text:#93c5fd;
+  --success:#4ade80;--success-bg:#14532d;--success-border:#166534;
+  --warn:#fbbf24;--warn-bg:#451a03;--warn-border:#78350f;
+  --danger:#f87171;--danger-bg:#450a0a;
+  --pill:#1e293b;--pill-text:#94a3b8;
+  --section-gym:#1e3a5f;--section-nut:#14532d;--section-sup:#451a03;
+  --section-skin:#4a044e;--section-eve:#2e1065;--section-night:#0c2a4a;
+  --shadow:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 6px rgba(0,0,0,.4);
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-size:14px;line-height:1.5;transition:background .25s,color .25s;-webkit-font-smoothing:antialiased}
+.app{max-width:480px;margin:0 auto;padding:12px 12px 80px}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--card);border-radius:14px;border:1px solid var(--border);box-shadow:var(--shadow-md);margin-bottom:14px}
+.header h1{font-size:17px;font-weight:700;color:var(--text)}
+.header p{font-size:11px;color:var(--muted);margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px}
+.gym-badge{background:var(--accent-bg);color:var(--accent-text);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;border:1px solid var(--accent)}
+.gym-badge.rest{background:var(--pill);color:var(--muted);border-color:var(--border)}
+.theme-btn{width:46px;height:26px;border-radius:13px;border:1.5px solid var(--border);background:var(--pill);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.theme-btn::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--accent);transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+[data-dark] .theme-btn::after{transform:translateX(20px)}
+.tabs{display:flex;gap:4px;margin-bottom:14px;background:var(--card);border-radius:12px;padding:4px;border:1px solid var(--border);box-shadow:var(--shadow)}
+.tab{flex:1;padding:8px 2px;border:none;background:transparent;color:var(--muted);font-size:11px;font-weight:600;border-radius:9px;cursor:pointer;transition:all .15s;text-align:center}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 2px 4px rgba(59,130,246,.3)}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sum-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.sum-num{font-size:26px;font-weight:700;color:var(--text);line-height:1}
+.sum-num.green{color:var(--success)}
+.sum-label{font-size:10px;color:var(--muted);margin-top:4px;font-weight:500}
+.alert-box{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--warn)}
+.alert-box strong{display:block;font-size:13px;margin-bottom:3px}
+.sunday-box{background:var(--success-bg);border:1px solid var(--success-border);border-radius:12px;padding:24px 16px;text-align:center;margin-bottom:12px}
+.sunday-box .emoji{font-size:40px;display:block;margin-bottom:10px}
+.sunday-box h2{font-size:18px;font-weight:700;color:var(--success);margin-bottom:6px}
+.sunday-box p{font-size:12px;color:var(--muted);line-height:1.6}
+.not-started-box{background:var(--accent-bg);border:1px solid var(--accent);border-radius:12px;padding:20px 16px;text-align:center;margin-bottom:12px}
+.not-started-box .emoji{font-size:36px;display:block;margin-bottom:8px}
+.not-started-box h2{font-size:16px;font-weight:700;color:var(--accent-text);margin-bottom:6px}
+.not-started-box p{font-size:12px;color:var(--muted);line-height:1.6}
+.section{background:var(--card);border-radius:12px;border:1px solid var(--border);margin-bottom:10px;overflow:hidden;box-shadow:var(--shadow)}
+.sec-header{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;user-select:none;transition:background .15s}
+.sec-header:active{opacity:.85}
+.sec-header-left{display:flex;align-items:center;gap:8px}
+.sec-icon{font-size:18px}
+.sec-title{font-size:13px;font-weight:700;color:var(--text)}
+.sec-time{font-size:10px;color:var(--muted);margin-top:1px}
+.sec-right{display:flex;align-items:center;gap:6px}
+.prog-pill{background:var(--pill);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:600;color:var(--pill-text)}
+.prog-pill.done{background:var(--success-bg);color:var(--success);border:1px solid var(--success-border)}
+.chevron{font-size:12px;color:var(--muted);transition:transform .2s;display:inline-block}
+.section.collapsed .chevron{transform:rotate(-90deg)}
+.section.collapsed .sec-body{display:none}
+.sec-body{padding:8px 14px 12px}
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.task-row:last-child{border-bottom:none}
+.task-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none;flex-shrink:0;position:relative;transition:all .15s;margin-top:1px}
+.task-check:checked{background:var(--success);border-color:var(--success)}
+.task-check:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-size:13px;font-weight:800}
+.task-info{flex:1;min-width:0}
+.task-label{font-size:12px;color:var(--text);font-weight:500;line-height:1.4}
+.task-label.done{text-decoration:line-through;color:var(--muted);font-weight:400}
+.task-note{font-size:10px;color:var(--accent);margin-top:2px;line-height:1.3}
+.task-time{font-size:10px;color:var(--muted);white-space:nowrap;flex-shrink:0;margin-top:2px;font-weight:500}
+.gym-selector{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.gym-btn{padding:8px 4px;border:1.5px solid var(--border);background:var(--pill);border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;color:var(--muted);transition:all .15s;text-align:center;line-height:1.3}
+.gym-btn small{display:block;font-size:9px;font-weight:400;margin-top:2px}
+.gym-btn.active{border-color:var(--accent);background:var(--accent-bg);color:var(--accent-text)}
+.gym-detail{background:var(--accent-bg);border-radius:10px;padding:12px;border:1px solid var(--accent)}
+.gym-detail h4{font-size:12px;font-weight:700;color:var(--accent-text);margin-bottom:8px}
+.ex-row{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--border)}
+.ex-row:last-child{border-bottom:none}
+.ex-name{font-size:12px;font-weight:600;color:var(--text)}
+.ex-note{font-size:10px;color:var(--muted);margin-top:1px}
+.ex-sets{font-size:11px;font-weight:700;color:var(--accent-text);background:var(--card);padding:2px 7px;border-radius:6px;white-space:nowrap;margin-left:8px;flex-shrink:0;align-self:flex-start;margin-top:1px}
+.walk-notes{width:100%;margin-top:6px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text);font-size:12px;resize:none;height:60px;outline:none;font-family:inherit;transition:border .15s}
+.walk-notes:focus{border-color:var(--accent)}
+.streak-card{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--success-bg);border:1px solid var(--success-border);border-radius:12px;margin-bottom:12px}
+.streak-num{font-size:36px;font-weight:800;color:var(--success);line-height:1}
+.streak-info strong{font-size:14px;color:var(--text);display:block}
+.streak-info span{font-size:11px;color:var(--muted)}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:14px}
+.day-cell{text-align:center;padding:8px 3px;border-radius:9px;border:1px solid var(--border);background:var(--card)}
+.day-cell.today{border-color:var(--accent);background:var(--accent-bg)}
+.day-cell.sunday{background:var(--pill);opacity:.7}
+.day-cell.before-start{opacity:.4}
+.day-name{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.day-pct{font-size:13px;font-weight:700;margin-top:3px;color:var(--muted)}
+.day-pct.great{color:var(--success)}
+.day-pct.ok{color:var(--warn)}
+.day-pct.poor{color:var(--danger)}
+.day-pct.off{color:var(--muted);font-size:11px}
+.weight-section{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:10px}
+.weight-history{padding:10px 14px;border-bottom:1px solid var(--border)}
+.weight-history-row{display:flex;justify-content:space-between;padding:4px 0;font-size:12px;border-bottom:1px solid var(--border)}
+.weight-history-row:last-child{border-bottom:none}
+.weight-history-row span:first-child{color:var(--muted)}
+.weight-history-row span:last-child{font-weight:700;color:var(--text)}
+.weight-entry{padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--warn-bg)}
+.weight-input{border:1.5px solid var(--warn-border);background:var(--card);border-radius:8px;padding:8px 12px;font-size:16px;font-weight:700;color:var(--text);width:100px;text-align:center;outline:none;font-family:inherit;transition:border .15s}
+.weight-input:focus{border-color:var(--warn)}
+.weight-entry-info strong{font-size:12px;color:var(--warn);display:block}
+.weight-entry-info span{font-size:10px;color:var(--muted)}
+.report-card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.report-card-header{padding:12px 14px;border-bottom:1px solid var(--border)}
+.report-card-header h3{font-size:14px;font-weight:700;color:var(--text)}
+.report-card-header p{font-size:11px;color:var(--muted);margin-top:2px}
+.report-body{padding:12px 14px}
+.report-text{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-family:'Courier New',monospace;font-size:11px;color:var(--text);line-height:1.8;white-space:pre-wrap;word-break:break-word;max-height:420px;overflow-y:auto}
+.copy-btn{width:100%;margin-top:10px;padding:12px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .15s}
+.copy-btn:active{opacity:.8}
+.copy-btn.copied{background:var(--success)}
+.sec-gym .sec-header{background:var(--section-gym)}
+.sec-nut .sec-header{background:var(--section-nut)}
+.sec-sup .sec-header{background:var(--section-sup)}
+.sec-skin .sec-header{background:var(--section-skin)}
+.sec-eve .sec-header{background:var(--section-eve)}
+.sec-night .sec-header{background:var(--section-night)}
+.install-banner{display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--accent-bg);border:1px solid var(--accent);border-radius:10px;margin-bottom:12px;font-size:11px;color:var(--accent-text)}
+.install-banner.show{display:flex}
+.install-banner button{margin-left:auto;padding:4px 10px;background:var(--accent);color:#fff;border:none;border-radius:6px;font-size:11px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <div class="header">
+    <div>
+      <h1>My Daily Tracker</h1>
+      <p id="date-line">Loading...</p>
+    </div>
+    <div class="header-right">
+      <span class="gym-badge" id="gym-badge">Day A</span>
+      <button class="theme-btn" id="theme-btn" aria-label="Toggle dark mode"></button>
+    </div>
+  </div>
+
+  <div class="install-banner" id="install-banner">
+    <span>📲 Add to home screen for app-like experience</span>
+    <button onclick="document.getElementById('install-banner').classList.remove('show')">OK</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="today">Today</button>
+    <button class="tab" data-tab="gym">Workout</button>
+    <button class="tab" data-tab="week">This week</button>
+    <button class="tab" data-tab="report">Report</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-today">
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-num" id="s-done">0</div><div class="sum-label">Done today</div></div>
+      <div class="sum-card"><div class="sum-num" id="s-total">0</div><div class="sum-label">Total tasks</div></div>
+      <div class="sum-card"><div class="sum-num" id="s-pct">—</div><div class="sum-label">Completion</div></div>
+    </div>
+    <div id="alert-area"></div>
+    <div id="tasks-area"></div>
+  </div>
+
+  <div class="tab-panel" id="tab-gym">
+    <div class="section">
+      <div class="sec-header">
+        <div class="sec-header-left"><span class="sec-icon">🏋️</span><div><div class="sec-title">Today's workout</div><div class="sec-time">6:15 – 8:00 AM</div></div></div>
+      </div>
+      <div class="sec-body">
+        <p style="font-size:11px;color:var(--muted);margin-bottom:8px">Select today's training type:</p>
+        <div class="gym-selector">
+          <button class="gym-btn" data-gym="A">Day A<small>Lower + Back</small></button>
+          <button class="gym-btn" data-gym="B">Day B<small>Upper Body</small></button>
+          <button class="gym-btn" data-gym="C">Day C<small>Recovery</small></button>
+          <button class="gym-btn" data-gym="rest">Rest<small>Sunday</small></button>
+        </div>
+        <div id="gym-detail"></div>
+      </div>
+    </div>
+    <div class="section" id="walk-section">
+      <div class="sec-header">
+        <div class="sec-header-left"><span class="sec-icon">🚶</span><div><div class="sec-title">Evening walk</div><div class="sec-time">7:00 – 8:00 PM</div></div></div>
+      </div>
+      <div class="sec-body">
+        <div class="task-row">
+          <input type="checkbox" class="task-check" id="walk-chk" onchange="saveWalk(this.checked)">
+          <div class="task-info"><div class="task-label" id="walk-lbl">60-min brisk walk completed</div><div class="task-note">30–35 min walk pace + stretch after</div></div>
+          <span class="task-time">7:00 PM</span>
+        </div>
+        <div style="margin-top:8px">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Notes (distance, pace, feeling):</div>
+          <textarea class="walk-notes" id="walk-notes" placeholder="e.g. 4 km, felt energetic, slight knee soreness..." oninput="saveWalkNotes(this.value)"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-week">
+    <div class="streak-card">
+      <div class="streak-num" id="streak-num">0</div>
+      <div class="streak-info"><strong>Day streak 🔥</strong><span>Active days (Mon–Sat) with 70%+ completion</span></div>
+    </div>
+    <div class="week-grid" id="week-grid"></div>
+    <div class="weight-section">
+      <div class="sec-header" style="padding:11px 14px;border-bottom:1px solid var(--border)">
+        <div class="sec-header-left"><span class="sec-icon">⚖️</span><div><div class="sec-title">Weekly weigh-in</div><div class="sec-time">Monday only — post-bathroom, pre-eating</div></div></div>
+      </div>
+      <div class="weight-history" id="weight-history"></div>
+      <div class="weight-entry">
+        <div class="weight-entry-info"><strong>This Monday</strong><span>Log after bathroom, before eating</span></div>
+        <input type="number" class="weight-input" id="weight-input" placeholder="kg" step="0.1" min="30" max="200" oninput="saveWeight(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-report">
+    <div class="report-card">
+      <div class="report-card-header">
+        <h3>📋 Monday weekly report</h3>
+        <p>Copy and paste to Claude every Monday for review and guidance.</p>
+      </div>
+      <div class="report-body">
+        <div class="report-text" id="report-text">Generating report...</div>
+        <button class="copy-btn" id="copy-btn" onclick="copyReport()">Copy report to clipboard</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DAY_FULL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const GYM_DEFAULT={1:'A',2:'B',3:'C',4:'A',5:'B',6:'sat',0:'rest'};
+const START_DATE=new Date(2025,6,1);
+
+const GYM={
+  A:{name:'Day A — Lower body + back',note:'3×12 sets | slow eccentrics | breathe out on exertion',ex:[
+    {n:'Leg Press',s:'3×12',t:'Controlled, breathe out on push'},
+    {n:'Leg Curl',s:'3×12',t:'Slow eccentric (lowering)'},
+    {n:'Leg Extension',s:'3×12',t:"Don't lock knees at top"},
+    {n:'Lat Pulldown',s:'3×12',t:'Pull to upper chest'},
+    {n:'Seated Cable Row',s:'3×12',t:'Squeeze shoulder blades'},
+    {n:'Hip Abductor',s:'2×15',t:'Slow and controlled'}
+  ]},
+  B:{name:'Day B — Upper body',note:'3×12 sets | focus on muscle contraction | avoid locking joints',ex:[
+    {n:'Chest Press',s:'3×12',t:"Don't flare elbows"},
+    {n:'Pec Deck',s:'3×12',t:'Stretch at open position'},
+    {n:'Shoulder Press',s:'3×12',t:"Don't shrug shoulders"},
+    {n:'Lat Pulldown',s:'2×12',t:'Back is a large muscle — 2 sets'},
+    {n:'Tricep Pushdown',s:'3×12',t:'Elbows fixed at sides'},
+    {n:'Bicep Curl',s:'3×12',t:'Full range of motion'}
+  ]},
+  C:{name:'Day C — Full body active recovery',note:'1×15-20 reps | light weights | minimal rest | promotes blood flow',ex:[
+    {n:'Circuit flow',s:'1×15-20',t:'Leg Press → Chest Press → Lat Pulldown → Shoulder Press → Leg Curl → Seated Row → Hip Abductor → Tricep Pushdown'}
+  ]},
+  sat:{name:'Saturday — Cardio + full body stretch',note:'Moderate intensity | no heavy lifting today',ex:[
+    {n:'Cardio (treadmill or bike)',s:'40 min',t:'Moderate pace'},
+    {n:'Full body stretch',s:'Deep',t:'Hold each stretch 30–60 seconds'}
+  ]},
+  rest:{name:'Sunday — Complete rest',note:'No training today. Recovery is part of the plan.',ex:[]}
+};
+
+// ==========================================
+// // UPDATE TIMING HERE: Functional Task Alerts
+// Changing the values below updates the alert trigger timestamps.
+// Keep the exact format: "H:MM AM" or "H:MM PM"
+// ==========================================
+const SECTIONS=[
+  {id:'gym',icon:'🏋️',title:'Morning gym session',time:'6:15–8:00 AM',cls:'sec-gym',tasks:[
+    {id:'g1',l:'Warm-up — 10 min',t:'6:15 AM',n:'Treadmill or bike, get heart rate up'},
+    {id:'g2',l:'Cardio — 20–25 min',t:'6:25 AM',n:'Treadmill or bike before machines'},
+    {id:'g3',l:'Main machine circuit',t:'6:50 AM',n:"See Workout tab for today's exercises"},
+    {id:'g4',l:'Core work + stretch cooldown',t:'7:45 AM',n:"10 min — don't skip this"}
+  ]},
+  {id:'skin',icon:'✨',title:'AM skincare & scent',time:'6:00–10:15 AM',cls:'sec-skin',tasks:[
+    {id:'sk1',l:'Splash face with cold water',t:'6:00 AM',n:'Pre-workout refresh'},
+    {id:'sk2',l:'Alum block (Phitkari) on underarms + chest',t:'6:02 AM',n:'Natural deodorant before gym'},
+    {id:'sk3',l:'2 sprays Hillmank onto gym t-shirt',t:'6:03 AM',n:'Keeps it fresh during workout'},
+    {id:'sk4',l:'Deep clean shower + scrub',t:'8:30 AM',n:'Post-gym — 8:30–8:40 AM'},
+    {id:'sk5',l:'Vaseline Intensive Care on damp skin',t:'8:50 AM',n:'Locks in fragrance oils — scent anchor'},
+    {id:'sk6',l:'Wild Stone Edge — 3–4 sprays on pulse points',t:'10:12 AM',n:'Day fragrance'},
+    {id:'sk7',l:'SPF 50 sunscreen gel on face',t:'10:13 AM',n:'Matte finish + sebum control | absorb 15 min'}
+  ]},
+  {id:'nut',icon:'🍽️',title:'Nutrition',time:'5:30 AM–8:30 PM',cls:'sec-nut',tasks:[
+    {id:'n1',l:'Pre-gym fuel — 1 banana or soaked almonds',t:'5:30 AM',n:'Light only | no heavy food before workout'},
+    {id:'n2',l:'Protein Scoop 1 — in water or milk',t:'8:30 AM',n:'Post-gym recovery shake'},
+    {id:'n3',l:'Power breakfast — white rice, dal, sabzi',t:'9:30 AM',n:'Heaviest meal | avoid fried/oily/sweet'},
+    {id:'n4',l:'Balanced lunch — rice + sabzi + curd',t:'1:30 PM',n:'Curd for natural protein & probiotics'},
+    {id:'n5',l:'Sattu drink — 3 tbsp + black salt + water',t:'6:30 PM',n:'Pre-walk energy bridge | no heavy food'},
+    {id:'n6',l:'Light dinner — minimal carbs, high protein',t:'8:30 PM',n:'Protein Scoop 2 included | avoid heavy carbs'}
+  ]},
+  {id:'sup',icon:'💊',title:'Supplements',time:'6:30 AM–9:30 PM',cls:'sec-sup',tasks:[
+    {id:'s1',l:'Protein powder — Scoop 1',t:'8:30 AM',n:'In water or milk | post-gym recovery'},
+    {id:'s2',l:'Moringa powder — 1 tsp',t:'8:35 AM',n:'In water or protein shake | with breakfast'},
+    {id:'s3',l:'Vitamin D3 + K2 — with breakfast',t:'9:45 AM',n:'Must have dietary fat (dal/oil) to absorb'},
+    {id:'s4',l:'Protein powder — Scoop 2',t:'8:30 PM',n:'In water or milk | with light dinner'},
+    {id:'s5',l:'Magnesium Glycinate — 1 dose',t:'9:30 PM',n:'With water | 30 min before sleep'}
+  ]},
+  {id:'eve',icon:'🌆',title:'Evening walk',time:'7:00–8:00 PM',cls:'sec-eve',tasks:[
+    {id:'e1',l:'60-min brisk evening walk',t:'7:00 PM',n:'30–35 min walk + stretch after'},
+    {id:'e2',l:'Post-walk stretch session',t:'7:50 PM',n:"Cool down | full body | don't rush"}
+  ]},
+  {id:'night',icon:'🌙',title:'Night reset',time:'9:45–10:00 PM',cls:'sec-night',tasks:[
+    {id:'ng1',l:'Cleanse face',t:'9:45 PM',n:'Face wash — remove the day'},
+    {id:'ng3',l:'Vaseline on chest + body',t:'9:55 PM',n:'Night repair + skin barrier reset'},
+    {id:'ng4',l:'Lights out — complete shutdown',t:'10:00 PM',n:'No screen. Deep sleep = full recovery.'}
+  ]}
+];
+
+function today(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`}
+function todayDOW(){return new Date().getDay()}
+function isSunday(d){return (d||new Date()).getDay()===0}
+function isBeforeStart(d){
+  const nd=d||new Date();
+  nd.setHours(0,0,0,0);
+  const s=new Date(START_DATE);s.setHours(0,0,0,0);
+  return nd<s;
+}
+function isActiveDay(){return !isSunday()&&!isBeforeStart()}
+function load(k,def){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):def}catch{return def}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+
+let checks=load('chk_'+today(),{});
+let gymDay=load('gday_'+today(),GYM_DEFAULT[todayDOW()]||'A');
+let dark=load('dark',false);
+
+function applyTheme(){
+  document.getElementById('app').setAttribute('data-dark',dark?'true':'');
+  if(dark)document.documentElement.setAttribute('data-dark','');
+  else document.documentElement.removeAttribute('data-dark');
+}
+applyTheme();
+document.getElementById('theme-btn').onclick=()=>{dark=!dark;save('dark',dark);applyTheme()};
+
+function updateDate(){
+  const d=new Date();
+  document.getElementById('date-line').textContent=`${DAY_FULL[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const badge=document.getElementById('gym-badge');
+  if(isSunday()){badge.textContent='Rest Day 😴';badge.className='gym-badge rest';}
+  else if(isBeforeStart()){badge.textContent='Starts Jul 1';badge.className='gym-badge rest';}
+  else{badge.textContent=gymDay==='rest'?'Rest 😴':gymDay==='sat'?'Sat Cardio':`Day ${gymDay}`;badge.className='gym-badge';}
+}
+updateDate();
+
+function getOverdue(){
+  if(!isActiveDay())return[];
+  const d=new Date();const h=d.getHours();const m=d.getMinutes();const cur=h*60+m;
+  const late=[];
+  SECTIONS.forEach(sec=>sec.tasks.forEach(task=>{
+    if(checks[task.id])return;
+    const match=task.t.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if(!match)return;
+    let th=parseInt(match[1]);const tm=parseInt(match[2]);const ap=match[3].toUpperCase();
+    if(ap==='PM'&&th!==12)th+=12;if(ap==='AM'&&th===12)th=0;
+    if(cur>th*60+tm+45)late.push({l:task.l,t:task.t});
+  }));
+  return late;
+}
+
+function renderToday(){
+  const tasksArea=document.getElementById('tasks-area');
+  const alertArea=document.getElementById('alert-area');
+
+  if(isSunday()){
+    document.getElementById('s-done').textContent='—';
+    document.getElementById('s-total').textContent='—';
+    document.getElementById('s-pct').textContent='OFF';
+    document.getElementById('s-pct').className='sum-num';
+    alertArea.innerHTML='';
+    tasksArea.innerHTML=`<div class="sunday-box">
+      <span class="emoji">😴</span>
+      <h2>Sunday — complete rest</h2>
+      <p>No tasks today. Rest is part of the plan.<br>Sleep well, recover fully, come back stronger tomorrow.</p>
+    </div>`;
+    return;
+  }
+
+  if(isBeforeStart()){
+    document.getElementById('s-done').textContent='—';
+    document.getElementById('s-total').textContent='—';
+    document.getElementById('s-pct').textContent='—';
+    document.getElementById('s-pct').className='sum-num';
+    alertArea.innerHTML='';
+    const daysLeft=Math.ceil((START_DATE-new Date())/(1000*60*60*24));
+    tasksArea.innerHTML=`<div class="not-started-box">
+      <span class="emoji">🚀</span>
+      <h2>Your journey starts July 1st</h2>
+      <p>${daysLeft>0?`${daysLeft} day${daysLeft>1?'s':''} to go. Use this time to prep your supplements, plan your meals, and get your gym bag ready.`:'Starting tomorrow! Get everything ready tonight.'}</p>
+    </div>`;
+    return;
+  }
+
+  let done=0,total=0,html='';
+  SECTIONS.forEach(sec=>{
+    const secDone=sec.tasks.filter(t=>checks[t.id]).length;
+    done+=secDone;total+=sec.tasks.length;
+    const pct=sec.tasks.length>0?Math.round(secDone/sec.tasks.length*100):0;
+    const pillCls=pct===100?' done':'';
+    html+=`<div class="section ${sec.cls}" id="sec-${sec.id}">
+      <div class="sec-header" onclick="toggleSec('${sec.id}')">
+        <div class="sec-header-left">
+          <span class="sec-icon">${sec.icon}</span>
+          <div><div class="sec-title">${sec.title}</div><div class="sec-time">${sec.time}</div></div>
+        </div>
+        <div class="sec-right">
+          <span class="prog-pill${pillCls}">${secDone}/${sec.tasks.length}</span>
+          <span class="chevron">▾</span>
+        </div>
+      </div>
+      <div class="sec-body">`;
+    sec.tasks.forEach(task=>{
+      const chkd=checks[task.id]?'checked':'';
+      html+=`<div class="task-row">
+        <input type="checkbox" class="task-check" ${chkd} onchange="tick('${task.id}',this.checked)">
+        <div class="task-info">
+          <div class="task-label${checks[task.id]?' done':''}">${task.l}</div>
+          ${task.n?`<div class="task-note">${task.n}</div>`:''}
+        </div>
+        <span class="task-time">${task.t}</span>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  tasksArea.innerHTML=html;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-total').textContent=total;
+  const pct=total>0?Math.round(done/total*100):0;
+  document.getElementById('s-pct').textContent=pct+'%';
+  document.getElementById('s-pct').className='sum-num'+(pct>=70?' green':'');
+  const late=getOverdue();
+  alertArea.innerHTML=late.length>0?
+    `<div class="alert-box"><strong>⚠️ ${late.length} overdue task${late.length>1?'s':''}</strong>${late.slice(0,4).map(a=>`• ${a.l} (${a.t})`).join('<br>')}${late.length>4?`<br>+ ${late.length-4} more...`:''}</div>`:'';
+  saveScore(done,total,pct);
+}
+
+function tick(id,val){checks[id]=val;save('chk_'+today(),checks);renderToday()}
+function toggleSec(id){document.getElementById('sec-'+id).classList.toggle('collapsed')}
+
+function saveScore(done,total,pct){
+  const scores=load('scores',{});
+  scores[today()]={done,total,pct};
+  save('scores',scores);
+}
+
+function renderGym(){
+  const plan=GYM[gymDay]||GYM.rest;
+  let html=`<div class="gym-detail"><h4>${plan.name}</h4>`;
+  if(plan.ex.length===0){
+    html+=`<p style="font-size:12px;color:var(--muted);margin-top:6px">Complete rest. No training today.</p>`;
+  } else {
+    plan.ex.forEach(e=>{
+      html+=`<div class="ex-row"><div><div class="ex-name">${e.n}</div><div class="ex-note">${e.t}</div></div><span class="ex-sets">${e.s}</span></div>`;
+    });
+    html+=`<div style="margin-top:8px;font-size:10px;color:var(--muted);font-style:italic">${plan.note}</div>`;
+  }
+  html+='</div>';
+  document.getElementById('gym-detail').innerHTML=html;
+  document.querySelectorAll('.gym-btn').forEach(b=>b.classList.toggle('active',b.dataset.gym===gymDay));
+  const badge=document.getElementById('gym-badge');
+  badge.textContent=gymDay==='rest'?'Rest 😴':gymDay==='sat'?'Sat Cardio':`Day ${gymDay}`;
+  badge.className=gymDay==='rest'?'gym-badge rest':'gym-badge';
+  save('gday_'+today(),gymDay);
+}
+document.querySelectorAll('.gym-btn').forEach(b=>{b.onclick=()=>{gymDay=b.dataset.gym;renderGym()}});
+renderGym();
+
+function saveWalk(v){
+  save('walk_'+today(),v);
+  document.getElementById('walk-lbl').className='task-label'+(v?' done':'');
+}
+function saveWalkNotes(v){save('walkNotes_'+today(),v)}
+const sw=load('walk_'+today(),false);
+if(sw){document.getElementById('walk-chk').checked=true;document.getElementById('walk-lbl').classList.add('done')}
+const swn=load('walkNotes_'+today(),'');
+if(swn)document.getElementById('walk-notes').value=swn;
+
+function getMonday(){
+  const d=new Date();const day=d.getDay();
+  const diff=d.getDate()-day+(day===0?-6:1);
+  const m=new Date(d);m.setDate(diff);
+  return `${MONTHS[m.getMonth()]} ${m.getDate()} ${m.getFullYear()}`;
+}
+
+function renderWeek(){
+  const scores=load('scores',{});
+  const d=new Date();
+  let html='';
+  for(let i=6;i>=0;i--){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    const key=`${nd.getFullYear()}-${nd.getMonth()}-${nd.getDate()}`;
+    const sc=scores[key];
+    const dow=nd.getDay();
+    const pct=sc?sc.pct:null;
+    const isToday=i===0;
+    const isSun=dow===0;
+    const before=isBeforeStart(new Date(nd));
+    let cellCls='day-cell'+(isToday?' today':'')+(isSun?' sunday':'')+(before?' before-start':'');
+    let pc='',pt='';
+    if(isSun){pt='OFF';pc='off';}
+    else if(before){pt='—';pc='';}
+    else if(pct!==null){pt=pct+'%';pc=pct>=70?'great':pct>=40?'ok':'poor';}
+    else{pt='—';pc='';}
+    html+=`<div class="${cellCls}"><div class="day-name">${DAYS[dow]}</div><div class="day-pct ${pc}">${pt}</div></div>`;
+  }
+  document.getElementById('week-grid').innerHTML=html;
+
+  let streak=0;
+  for(let i=0;i<30;i++){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    if(nd.getDay()===0)continue;
+    if(isBeforeStart(new Date(nd)))break;
+    const key=`${nd.getFullYear()}-${nd.getMonth()}-${nd.getDate()}`;
+    const sc=scores[key];
+    if(sc&&sc.pct>=70)streak++;else if(i>0)break;
+  }
+  document.getElementById('streak-num').textContent=streak;
+
+  const weights=load('weights',{});
+  const wKeys=Object.keys(weights).sort().slice(-6);
+  let whtml='';
+  if(wKeys.length===0){whtml='<p style="font-size:11px;color:var(--muted);padding:8px 0">No weight logged yet.</p>';}
+  else{wKeys.reverse().forEach(k=>{whtml+=`<div class="weight-history-row"><span>${k}</span><span>${weights[k]} kg</span></div>`});}
+  document.getElementById('weight-history').innerHTML=whtml;
+  const wv=weights[getMonday()];
+  if(wv)document.getElementById('weight-input').value=wv;
+}
+
+function saveWeight(v){
+  if(!v||isNaN(v))return;
+  const weights=load('weights',{});
+  weights[getMonday()]=parseFloat(parseFloat(v).toFixed(1));
+  save('weights',weights);
+}
+
+function buildReport(){
+  const scores=load('scores',{});
+  const weights=load('weights',{});
+  const d=new Date();
+  let totalDone=0,totalAll=0;
+  const dayLines=[];
+  for(let i=6;i>=0;i--){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    const key=`${nd.getFullYear()}-${nd.getMonth()}-${nd.getDate()}`;
+    const dow=nd.getDay();
+    const label=`${DAY_FULL[dow]} ${nd.getDate()} ${MONTHS[nd.getMonth()]}`;
+    if(dow===0){dayLines.push(`  ${label}: REST DAY (Sunday — off)`);continue;}
+    if(isBeforeStart(new Date(nd))){dayLines.push(`  ${label}: before start date`);continue;}
+    const sc=scores[key];
+    if(sc){totalDone+=sc.done;totalAll+=sc.total;dayLines.push(`  ${label}: ${sc.done}/${sc.total} tasks → ${sc.pct}%`);}
+    else dayLines.push(`  ${label}: not logged`);
+  }
+  const overallPct=totalAll>0?Math.round(totalDone/totalAll*100):0;
+  const wEntries=Object.entries(weights).sort().slice(-5).reverse();
+  const weightLines=wEntries.length>0?wEntries.map(([k,v])=>`  ${k}: ${v} kg`).join('\n'):'  No weight logged yet.';
+  const walkDays=[];
+  for(let i=6;i>=0;i--){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    if(nd.getDay()===0||isBeforeStart(new Date(nd)))continue;
+    const key=`${nd.getFullYear()}-${nd.getMonth()}-${nd.getDate()}`;
+    if(load('walk_'+key,false))walkDays.push(DAY_FULL[nd.getDay()]);
+  }
+  const gymDays=[];
+  for(let i=6;i>=0;i--){
+    const nd=new Date(d);nd.setDate(d.getDate()-i);
+    if(nd.getDay()===0||isBeforeStart(new Date(nd)))continue;
+    const key=`${nd.getFullYear()}-${nd.getMonth()}-${nd.getDate()}`;
+    const gd=load('gday_'+key,'');
+    if(gd&&gd!=='rest')gymDays.push(`${DAYS[nd.getDay()]}(${gd==='sat'?'Cardio':gd})`);
+  }
+  const report=
+`━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WEEKLY PROGRESS REPORT
+Week ending: ${DAY_FULL[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}
+Tracker: Siliguri Daily Tracker
+Program start: July 1, 2025
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+OVERALL SCORE (Mon–Sat only): ${overallPct}%
+Total: ${totalDone}/${totalAll} active tasks completed
+
+DAILY BREAKDOWN:
+${dayLines.join('\n')}
+
+GYM SESSIONS THIS WEEK:
+  ${gymDays.length>0?gymDays.join(', '):'None logged'}
+
+EVENING WALKS COMPLETED:
+  ${walkDays.length>0?walkDays.join(', '):'None logged'}
+
+WEIGHT LOG:
+${weightLines}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SUPPLEMENT COMPLIANCE (rate 1–5):
+  Protein Scoop 1 (post-gym):     __/5
+  Protein Scoop 2 (dinner):       __/5
+  Moringa powder (8:15 AM):       __/5
+  Vitamin D3 + K2 (breakfast):    __/5
+  Magnesium Glycinate (9:30 PM):  __/5
+
+SKINCARE COMPLIANCE (rate 1–5):
+  AM pre-gym routine:             __/5
+  Post-gym shield (SPF + scent):  __/5
+  PM night reset (9:45 PM):       __/5
+
+HOW I FELT THIS WEEK:
+  Energy levels:  [ ] Low  [ ] Average  [ ] High
+  Sleep quality:  [ ] Poor [ ] Average  [ ] Good
+  Gym intensity:  [ ] Easy [ ] Moderate [ ] Hard
+
+NOTES FOR CLAUDE:
+(Challenges, wins, things to adjust, questions)
+
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`;
+  document.getElementById('report-text').textContent=report;
+}
+
+function copyReport(){
+  const text=document.getElementById('report-text').textContent;
+  const btn=document.getElementById('copy-btn');
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='Copied! ✓';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='Copy report to clipboard';btn.classList.remove('copied')},2500);
+  }).catch(()=>{
+    const el=document.getElementById('report-text');
+    const range=document.createRange();range.selectNode(el);
+    window.getSelection().removeAllRanges();window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+    btn.textContent='Copied! ✓';setTimeout(()=>btn.textContent='Copy report to clipboard',2500);
+  });
+}
+
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('tab-'+t.dataset.tab).classList.add('active');
+    if(t.dataset.tab==='week')renderWeek();
+    if(t.dataset.tab==='report')buildReport();
+  }
+});
+
+if(!/standalone|fullscreen/.test(navigator.display||'')&&/Android|iPhone|iPad/.test(navigator.userAgent)){
+  const shown=load('install_shown',false);
+  if(!shown){document.getElementById('install-banner').classList.add('show');save('install_shown',true);}
+}
+
+renderToday();
+setInterval(()=>{renderToday();updateDate()},5*60*1000);
+</script>
+</body>
+</html>
